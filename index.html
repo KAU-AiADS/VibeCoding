@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>البرمجة التوليدية Vibe Coding | ملخص وتبسيط دليل سدايا</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&family=Tajawal:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+<!-- PDF Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+  /* ─── CSS Variables ─────────────────────────────────── */
+  :root {
+    --primary:    #1A3A6B;
+    --primary-light: #2B5BA8;
+    --accent:     #00A99D;
+    --accent2:    #F5A623;
+    --bg:         #F4F6FA;
+    --surface:    #FFFFFF;
+    --surface2:   #EEF2F9;
+    --text:       #1A2340;
+    --text-muted: #5A6A85;
+    --border:     #D0D9E8;
+    --shadow:     0 4px 24px rgba(26,58,107,0.10);
+    --radius:     14px;
+    --radius-sm:  8px;
+  }
+
+  /* ─── Reset & Base ───────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cairo', 'Tajawal', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.8;
+    direction: rtl;
+  }
+  body.ltr {
+    font-family: 'Inter', sans-serif;
+    direction: ltr;
+  }
+
+  /* ─── Top Bar ─────────────────────────────────────────── */
+  .topbar {
+    background: linear-gradient(135deg, #0d2550 0%, #1A3A6B 60%, #00A99D 100%);
+    color: #fff;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 72px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.18);
+  }
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .topbar-logo {
+    width: 44px; height: 44px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; color: #fff;
+    border: 2px solid rgba(255,255,255,0.3);
+    letter-spacing: 1px;
+  }
+  .topbar-title { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.5px; }
+  .topbar-sub { font-size: 0.78rem; opacity: 0.75; }
+
+  .topbar-actions { display: flex; align-items: center; gap: 10px; }
+  .btn-lang, .btn-pdf {
+    border: none; border-radius: 8px;
+    padding: 8px 20px; font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; transition: all .22s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-lang {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.35);
+  }
+  .btn-lang:hover { background: rgba(255,255,255,0.28); }
+  .btn-pdf {
+    background: var(--accent2);
+    color: #1A2340;
+  }
+  .btn-pdf:hover { background: #e0941a; transform: translateY(-1px); }
+
+  /* ─── Hero ────────────────────────────────────────────── */
+  .hero {
+    background: linear-gradient(135deg, #0d2550 0%, #1A3A6B 50%, #1a5276 100%);
+    color: #fff;
+    padding: 64px 40px 56px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 70% 30%, rgba(0,169,157,0.18) 0%, transparent 60%);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(0,169,157,0.22);
+    border: 1.5px solid rgba(0,169,157,0.5);
+    color: #5ef5ec;
+    border-radius: 30px;
+    padding: 5px 20px; font-size: 0.82rem; font-weight: 600;
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .hero h1 span { color: #00E5D8; }
+  .hero-en { font-size: 1.5rem; font-weight: 300; opacity: 0.7; margin-bottom: 24px; }
+  .hero-meta {
+    display: flex; align-items: center; justify-content: center; gap: 24px;
+    flex-wrap: wrap; font-size: 0.88rem; opacity: 0.75; margin-top: 20px;
+  }
+  .hero-meta span { display: flex; align-items: center; gap: 6px; }
+  .hero-meta span::before { content: '•'; opacity: 0.4; }
+  .hero-meta span:first-child::before { display: none; }
+
+  /* ─── Main Layout ─────────────────────────────────────── */
+  .page-wrap { max-width: 1100px; margin: 0 auto; padding: 40px 24px 60px; }
+
+  /* ─── TOC ─────────────────────────────────────────────── */
+  .toc-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 32px;
+    margin-bottom: 36px;
+    border-right: 5px solid var(--primary);
+  }
+  body.ltr .toc-card { border-right: none; border-left: 5px solid var(--primary); }
+  .toc-card h2 { font-size: 1.15rem; font-weight: 800; margin-bottom: 16px; color: var(--primary); }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+  }
+  .toc-item {
+    display: flex; align-items: center; gap: 8px;
+    color: var(--primary-light); text-decoration: none;
+    font-size: 0.9rem; padding: 6px 10px; border-radius: 6px;
+    transition: background .18s;
+  }
+  .toc-item:hover { background: var(--surface2); color: var(--primary); }
+  .toc-num {
+    background: var(--primary);
+    color: #fff; border-radius: 50%;
+    min-width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; font-weight: 700;
+  }
+
+  /* ─── Section Cards ───────────────────────────────────── */
+  .section-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 36px 40px;
+    margin-bottom: 28px;
+  }
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 22px; padding-bottom: 16px;
+    border-bottom: 2px solid var(--surface2);
+  }
+  .section-icon {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: #fff; flex-shrink: 0;
+  }
+  .section-title { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+  .section-title-en { font-size: 0.85rem; color: var(--text-muted); font-weight: 400; margin-top: 2px; }
+
+  /* ─── Definition Cards ────────────────────────────────── */
+  .def-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 18px; margin-top: 8px;
+  }
+  .def-card {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 20px 22px;
+    border-top: 3px solid var(--accent);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .def-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(26,58,107,0.13); }
+  .def-card-title { font-weight: 800; color: var(--primary); margin-bottom: 6px; font-size: 1rem; }
+  .def-card-sub { font-size: 0.8rem; color: var(--accent); margin-bottom: 8px; font-style: italic; }
+  .def-card p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.65; }
+
+  /* ─── Prompt Structure Table ──────────────────────────── */
+  .table-wrap { overflow-x: auto; margin-top: 18px; }
+  table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  thead tr { background: var(--primary); color: #fff; }
+  thead th { padding: 13px 16px; text-align: right; font-weight: 700; }
+  body.ltr thead th { text-align: left; }
+  tbody tr:nth-child(even) { background: var(--surface2); }
+  tbody td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  .td-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff; border-radius: 6px;
+    padding: 2px 10px; font-size: 0.78rem; font-weight: 700;
+  }
+
+  /* ─── Prompt Techniques ───────────────────────────────── */
+  .technique-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px; margin-top: 18px;
+  }
+  .technique-card {
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    transition: border-color .2s;
+  }
+  .technique-card:hover { border-color: var(--accent); }
+  .technique-num {
+    background: var(--primary); color: #fff;
+    border-radius: 6px; padding: 2px 10px;
+    font-size: 0.75rem; font-weight: 700;
+    display: inline-block; margin-bottom: 10px;
+  }
+  .technique-title { font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+  .technique-en { font-size: 0.78rem; color: var(--accent); margin-bottom: 8px; }
+  .technique-card p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* ─── Global Trends ───────────────────────────────────── */
+  .company-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px; margin-top: 18px;
+  }
+  .company-card {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    border-right: 4px solid var(--primary-light);
+    transition: border-color .2s;
+  }
+  body.ltr .company-card { border-right: none; border-left: 4px solid var(--primary-light); }
+  .company-card:hover { border-color: var(--accent); }
+  .company-name { font-weight: 800; color: var(--primary); font-size: 1rem; margin-bottom: 8px; }
+  .company-card p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* ─── SDLC Phases ─────────────────────────────────────── */
+  .phase-tabs {
+    display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap;
+  }
+  .phase-tab {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 30px;
+    padding: 8px 22px; font-size: 0.88rem; font-weight: 700;
+    cursor: pointer; transition: all .2s; color: var(--text-muted);
+  }
+  .phase-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .phase-content { display: none; }
+  .phase-content.active { display: block; }
+
+  .use-case-list { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+  .use-case-item {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 16px; background: var(--surface2);
+    border-radius: var(--radius-sm);
+  }
+  .use-case-num {
+    min-width: 32px; height: 32px;
+    background: var(--primary); color: #fff;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 0.82rem; font-weight: 800; flex-shrink: 0;
+  }
+  .use-case-title { font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .use-case-item p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* ─── Risks ───────────────────────────────────────────── */
+  .risk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 18px; margin-top: 18px;
+  }
+  .risk-card {
+    border-radius: var(--radius-sm);
+    padding: 22px;
+    border-top: 4px solid;
+  }
+  .risk-card.high { border-color: #e74c3c; background: #fff5f5; }
+  .risk-card.med  { border-color: #f39c12; background: #fffbf0; }
+  .risk-card.low  { border-color: #27ae60; background: #f0fff4; }
+  .risk-card.info { border-color: var(--primary-light); background: #f0f5ff; }
+  .risk-title { font-weight: 800; margin-bottom: 8px; font-size: 1rem; }
+  .risk-card.high .risk-title { color: #c0392b; }
+  .risk-card.med .risk-title  { color: #d68910; }
+  .risk-card.low .risk-title  { color: #1e8449; }
+  .risk-card.info .risk-title { color: var(--primary); }
+  .risk-card p { font-size: 0.88rem; line-height: 1.65; }
+  .risk-examples { margin-top: 10px; padding-right: 14px; }
+  body.ltr .risk-examples { padding-right: 0; padding-left: 14px; }
+  .risk-examples li { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px; }
+
+  /* ─── Info Boxes ──────────────────────────────────────── */
+  .info-box {
+    background: linear-gradient(135deg, #eef5ff, #f0fcfb);
+    border: 1.5px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 20px 24px;
+    margin: 18px 0;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .info-box-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+  .info-box-text { font-size: 0.92rem; line-height: 1.7; }
+  .info-box-text strong { color: var(--primary); }
+
+  /* ─── Key Points ──────────────────────────────────────── */
+  .key-points {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px; margin-top: 18px;
+  }
+  .key-point {
+    background: var(--primary);
+    color: #fff;
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .key-point-icon { font-size: 20px; flex-shrink: 0; }
+  .key-point p { font-size: 0.88rem; line-height: 1.6; }
+
+  /* ─── References ──────────────────────────────────────── */
+  .ref-list { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .ref-item {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    font-size: 0.88rem; line-height: 1.6;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .ref-dot { min-width: 8px; height: 8px; background: var(--accent); border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+  .ref-item a { color: var(--primary-light); text-decoration: none; word-break: break-all; }
+  .ref-item a:hover { text-decoration: underline; }
+
+  /* ─── Footer ──────────────────────────────────────────── */
+  .footer {
+    background: #0d2550;
+    color: rgba(255,255,255,0.8);
+    text-align: center;
+    padding: 32px 24px;
+    font-size: 0.88rem;
+    line-height: 1.8;
+  }
+  .footer strong { color: #fff; }
+  .footer-divider { margin: 10px auto; width: 60px; height: 2px; background: var(--accent); }
+  .footer-year { color: var(--accent); font-weight: 700; }
+
+  /* ─── Prose ───────────────────────────────────────────── */
+  .prose p { margin-bottom: 14px; font-size: 0.95rem; line-height: 1.8; color: var(--text); }
+  .prose p:last-child { margin-bottom: 0; }
+  .prose strong { color: var(--primary); }
+
+  /* ─── Utility ─────────────────────────────────────────── */
+  .tag {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 6px;
+    padding: 2px 10px;
+    font-size: 0.75rem; font-weight: 700;
+    margin-left: 6px;
+  }
+  body.ltr .tag { margin-left: 0; margin-right: 6px; }
+
+  .highlight { color: var(--accent); font-weight: 700; }
+
+  /* ─── Responsive ──────────────────────────────────────── */
+  @media (max-width: 700px) {
+    .topbar { flex-direction: column; gap: 10px; padding: 14px 16px; }
+    .hero { padding: 40px 20px; }
+    .section-card { padding: 24px 18px; }
+    .toc-grid { grid-template-columns: 1fr; }
+    .page-wrap { padding: 24px 12px 40px; }
+  }
+
+  /* ─── Print / PDF ─────────────────────────────────────── */
+  @media print {
+    .topbar, .btn-pdf, .btn-lang, .phase-tabs { display: none !important; }
+    .phase-content { display: block !important; }
+    .section-card { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
+    .hero { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .footer { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+
+  /* ─── lang hidden ─────────────────────────────────────── */
+  [data-lang="en"] { display: none; }
+  body.ltr [data-lang="ar"] { display: none; }
+  body.ltr [data-lang="en"] { display: unset; }
+  .ltr-block { display: none; }
+  body.ltr .ltr-block { display: block; }
+  .rtl-block { display: block; }
+  body.ltr .rtl-block { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════
+     TOP BAR
+══════════════════════════════════════════════════ -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-logo">AI</div>
+    <div>
+      <div class="topbar-title" data-lang="ar">البرمجة التوليدية Vibe Coding</div>
+      <div class="topbar-title" data-lang="en">Vibe Coding – Generative Programming</div>
+      <div class="topbar-sub" data-lang="ar">صفحة تعريفية وتلخيصية, مركز AIADS, جامعة الملك عبدالعزيز</div>
+      <div class="topbar-sub" data-lang="en">Informational Summary | AIADS Center – King Abdulaziz University</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn-lang" onclick="toggleLang()" id="langBtn">🌐 English</button>
+    <button class="btn-pdf" onclick="downloadPDF()">⬇ <span data-lang="ar">تحميل PDF</span><span data-lang="en">Download PDF</span></button>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════ -->
+<div id="content-to-export">
+<section class="hero">
+  <div class="hero-badge" data-lang="ar">📘 صفحة تعريفية وتلخيصية, مبنية على دليل سدايا الاسترشادي, عام الذكاء الاصطناعي 2026 🤖</div>
+  <div class="hero-badge" data-lang="en">📘 Informational Summary | Based on SDAIA's Advisory Guide | AI Year 2026 🤖</div>
+  <h1 data-lang="ar">البرمجة <span>التوليدية</span></h1>
+  <h1 data-lang="en">Vibe <span>Coding</span></h1>
+  <div class="hero-en" data-lang="ar">Vibe Coding</div>
+  <div class="hero-en" data-lang="en">البرمجة التوليدية</div>
+  <div class="hero-meta">
+    <span data-lang="ar">📚 مستند إلى دليل سدايا الاسترشادي, مصادر أكاديمية</span>
+    <span data-lang="en">📚 Based on SDAIA Advisory Guide + Academic Sources</span>
+    <span data-lang="ar">🏫 مركز AIADS, جامعة الملك عبدالعزيز</span>
+    <span data-lang="en">🏫 AIADS Center – King Abdulaziz University</span>
+  </div>
+</section>
+
+<div class="page-wrap">
+
+  <!-- ── DISCLAIMER BANNER ──────────────────────────── -->
+  <div style="background:linear-gradient(135deg,#fff8e6,#fef3d0);border:1.5px solid #f5a623;border-radius:14px;padding:22px 28px;margin-bottom:28px;display:flex;gap:16px;align-items:flex-start;">
+    <div style="font-size:26px;flex-shrink:0;margin-top:2px;">💡</div>
+    <div>
+      <div style="font-weight:800;color:#b37400;font-size:1rem;margin-bottom:8px;" data-lang="ar">عن هذه الصفحة</div>
+      <div style="font-weight:800;color:#b37400;font-size:1rem;margin-bottom:8px;" data-lang="en">About This Page</div>
+      <p style="color:#5a4000;font-size:0.92rem;line-height:1.85;" data-lang="ar">
+        هذه الصفحة <strong>مبادرة أكاديمية مستقلة</strong> من مركز التميز البحثي في الذكاء الاصطناعي وعلم البيانات (AIADS) بجامعة الملك عبدالعزيز، تهدف إلى <strong>تبسيط وتلخيص أبرز مفاهيم البرمجة التوليدية</strong>. يستند محتواها إلى الدليل الاسترشادي الصادر عن الهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا) بشأن البرمجة التوليدية Vibe Coding (2026)، إلى جانب مصادر أكاديمية وتقنية أخرى. هذه الصفحة <strong>ليست إصدارا رسميا من سدايا</strong>، ولا تعبر بالضرورة عن موقف الهيئة.
+      </p>
+      <p style="color:#5a4000;font-size:0.92rem;line-height:1.85;" data-lang="en">
+        This page is an <strong>independent academic initiative</strong> by the Center of Research Excellence in Artificial Intelligence and Data Science (AIADS) at King Abdulaziz University. Its purpose is to <strong>simplify and summarize key concepts of Generative Programming (Vibe Coding)</strong>, drawing from the advisory guide issued by the Saudi Data & AI Authority (SDAIA) on Vibe Coding (April 2026), along with additional academic and technical sources. This page is <strong>not an official SDAIA publication</strong> and does not necessarily represent the Authority's positions.
+      </p>
+    </div>
+  </div>
+
+  <!-- ── TABLE OF CONTENTS ─────────────────────────── -->
+  <div class="toc-card">
+    <h2 data-lang="ar">📋 الفهرس</h2>
+    <h2 data-lang="en">📋 Table of Contents</h2>
+    <div class="toc-grid">
+      <a href="#intro" class="toc-item"><div class="toc-num">1</div><span data-lang="ar">المقدمة</span><span data-lang="en">Introduction</span></a>
+      <a href="#defs" class="toc-item"><div class="toc-num">2</div><span data-lang="ar">التعريفات الأساسية</span><span data-lang="en">Key Definitions</span></a>
+      <a href="#transition" class="toc-item"><div class="toc-num">3</div><span data-lang="ar">بيئة مدعومة بالذكاء الاصطناعي</span><span data-lang="en">AI-Supported Environment</span></a>
+      <a href="#trends" class="toc-item"><div class="toc-num">4</div><span data-lang="ar">التوجهات العالمية</span><span data-lang="en">Global Trends</span></a>
+      <a href="#prompts" class="toc-item"><div class="toc-num">5</div><span data-lang="ar">أفضل ممارسات الأوامر</span><span data-lang="en">Prompt Best Practices</span></a>
+      <a href="#sdlc" class="toc-item"><div class="toc-num">6</div><span data-lang="ar">استخدام أدوات الذكاء الاصطناعي في SDLC</span><span data-lang="en">AI Tools in SDLC</span></a>
+      <a href="#example" class="toc-item"><div class="toc-num">7</div><span data-lang="ar">مثال عملي كامل</span><span data-lang="en">Complete Practical Example</span></a>
+      <a href="#risks" class="toc-item"><div class="toc-num">8</div><span data-lang="ar">المخاطر والقيود</span><span data-lang="en">Risks & Limitations</span></a>
+      <a href="#conclusion" class="toc-item"><div class="toc-num">9</div><span data-lang="ar">الخاتمة</span><span data-lang="en">Conclusion</span></a>
+      <a href="#refs" class="toc-item"><div class="toc-num">10</div><span data-lang="ar">المراجع والمصادر</span><span data-lang="en">References</span></a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       1. INTRODUCTION
+  ══════════════════════════════════════════════ -->
+  <section class="section-card" id="intro">
+    <div class="section-header">
+      <div class="section-icon">📖</div>
+      <div>
+        <div class="section-title" data-lang="ar">المقدمة</div>
+        <div class="section-title" data-lang="en">Introduction</div>
+        <div class="section-title-en" data-lang="ar">Introduction</div>
+        <div class="section-title-en" data-lang="en">المقدمة</div>
+      </div>
+    </div>
+    <div class="prose">
+      <p data-lang="ar">
+        يشهد مجال تطوير البرمجيات تحولا جذريا غير مسبوق مع الانتشار الواسع لأدوات الذكاء الاصطناعي التوليدي. فوفقا لتقارير GitHub (2024)، يستخدم أكثر من <strong>55% من المطورين حول العالم</strong> أدوات مساعدة مدعومة بالذكاء الاصطناعي في كتابة الكود، كما تشير تقديرات McKinsey إلى أن الذكاء الاصطناعي يمكن من أتمتة ما بين <strong>20% إلى 45%</strong> من مهام تطوير البرمجيات التقليدية.
+      </p>
+      <p data-lang="ar">
+        في هذا السياق، برز مفهوم <strong>البرمجة التوليدية (Vibe Coding)</strong> كأحد أبرز التوجهات العالمية الحديثة؛ إذ يمكن المستخدمين من وصف ما يريدون تطويره بلغة طبيعية، لتتولى أدوات الذكاء الاصطناعي التوكيلي توليد الكود البرمجي وتنفيذه. وقد استجابت الهيئة السعودية للبيانات والذكاء الاصطناعي (<strong>سدايا</strong>) لهذا التوجه بإصدار دليل استرشادي متخصص في أبريل 2026، يعد مرجعا تقنيا وطنيا يوجه الفرق التقنية نحو الاستخدام المنضبط والمسؤول لهذه الأدوات.
+      </p>
+      <p data-lang="ar">
+        تهدف هذه الصفحة إلى <strong>تبسيط أبرز المفاهيم والممارسات</strong> الواردة في دليل سدايا، مع إثرائها بمصادر أكاديمية وتقنية إضافية، لتكون مرجعا سهل الوصول لكل من يرغب في فهم هذا المجال المتطور. وتؤكد هذه الصفحة على أن دور أدوات الذكاء الاصطناعي يتمثل في كونها وسائل <strong>داعمة ومحفزة للإنتاجية</strong>، لا بديلا عن الخبرة الهندسية أو مسؤولية الفرق التقنية.
+      </p>
+      <p data-lang="en">
+        The software development field is witnessing an unprecedented transformation with the widespread adoption of generative AI tools. According to GitHub's 2024 survey, over <strong>55% of developers worldwide</strong> now use AI-assisted coding tools, and McKinsey estimates that AI can automate between <strong>20% to 45%</strong> of traditional software development tasks.
+      </p>
+      <p data-lang="en">
+        In this context, <strong>Vibe Coding</strong> (Generative Programming) has emerged as one of the most prominent global trends — enabling users to describe what they want to build in natural language while Agentic AI tools handle code generation and execution. In response, the Saudi Data & AI Authority (<strong>SDAIA</strong>) issued a specialized advisory guide in April 2026, serving as a national technical reference to guide teams toward disciplined and responsible use of these tools.
+      </p>
+      <p data-lang="en">
+        This page aims to <strong>simplify and summarize the key concepts and practices</strong> from SDAIA's guide, enriched with additional academic and technical sources, to serve as an accessible reference for anyone seeking to understand this evolving field. It emphasizes that AI tools are <strong>productivity enablers</strong>, not a substitute for engineering expertise or the accountability of technical teams.
+      </p>
+    </div>
+
+    <!-- Growth Stats -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-top:24px;">
+      <div style="background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:12px;padding:20px;text-align:center;color:#fff;">
+        <div style="font-size:2rem;font-weight:800;">55%+</div>
+        <div style="font-size:0.8rem;opacity:0.85;margin-top:4px;" data-lang="ar">من المطورين يستخدمون أدوات AI للبرمجة</div>
+        <div style="font-size:0.8rem;opacity:0.85;margin-top:4px;" data-lang="en">of developers use AI coding tools</div>
+        <div style="font-size:0.7rem;opacity:0.6;margin-top:4px;">GitHub Survey, 2024</div>
+      </div>
+      <div style="background:linear-gradient(135deg,var(--accent),#008f85);border-radius:12px;padding:20px;text-align:center;color:#fff;">
+        <div style="font-size:2rem;font-weight:800;">45%</div>
+        <div style="font-size:0.8rem;opacity:0.85;margin-top:4px;" data-lang="ar">من مهام البرمجة قابلة للأتمتة بالذكاء الاصطناعي</div>
+        <div style="font-size:0.8rem;opacity:0.85;margin-top:4px;" data-lang="en">of coding tasks automatable with AI</div>
+        <div style="font-size:0.7rem;opacity:0.6;margin-top:4px;">McKinsey, 2024</div>
+      </div>
+      <div style="background:linear-gradient(135deg,#7b2d8b,#9b4dca);border-radius:12px;padding:20px;text-align:center;color:#fff;">
+        <div style="font-size:2rem;font-weight:800;">30%</div>
+        <div style="font-size:0.8rem;opacity:0.85;margin-top:4px;" data-lang="ar">زيادة في إنتاجية المطورين باستخدام GitHub Copilot</div>
+        <div style="font-size:0.8rem;opacity:0.85;margin-top:4px;" data-lang="en">productivity increase using GitHub Copilot</div>
+        <div style="font-size:0.7rem;opacity:0.6;margin-top:4px;">GitHub, 2023</div>
+      </div>
+      <div style="background:linear-gradient(135deg,#c0392b,#e74c3c);border-radius:12px;padding:20px;text-align:center;color:#fff;">
+        <div style="font-size:2rem;font-weight:800;">2026</div>
+        <div style="font-size:0.8rem;opacity:0.85;margin-top:4px;" data-lang="ar">سدايا تصدر دليلها الاسترشادي للبرمجة التوليدية</div>
+        <div style="font-size:0.8rem;opacity:0.85;margin-top:4px;" data-lang="en">SDAIA issues Vibe Coding advisory guide</div>
+        <div style="font-size:0.7rem;opacity:0.6;margin-top:4px;">أبريل / April 2026</div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <div class="info-box-icon">⚠️</div>
+      <div class="info-box-text">
+        <strong data-lang="ar">ملاحظة مهمة:</strong>
+        <strong data-lang="en">Important Note:</strong>
+        <span data-lang="ar"> جميع مخرجات أدوات الذكاء الاصطناعي تعد <strong>مسودات أولية (AI Drafts)</strong> تخضع للمراجعة والتحقق البشري قبل الاعتماد.</span>
+        <span data-lang="en"> All AI tool outputs are considered <strong>AI Drafts</strong> subject to human review and verification before adoption.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       2. KEY DEFINITIONS
+  ══════════════════════════════════════════════ -->
+  <section class="section-card" id="defs">
+    <div class="section-header">
+      <div class="section-icon">📚</div>
+      <div>
+        <div class="section-title" data-lang="ar">التعريفات الأساسية</div>
+        <div class="section-title" data-lang="en">Key Definitions</div>
+        <div class="section-title-en" data-lang="ar">Key Definitions</div>
+        <div class="section-title-en" data-lang="en">التعريفات الأساسية</div>
+      </div>
+    </div>
+    <div class="def-grid">
+      <div class="def-card">
+        <div class="def-card-title" data-lang="ar">مسودة مولدة بالذكاء الاصطناعي</div>
+        <div class="def-card-title" data-lang="en">AI Draft</div>
+        <div class="def-card-sub">AI Draft</div>
+        <p data-lang="ar">أي مخرج يتم توليده بواسطة نظام ذكاء اصطناعي توليدي. جميع المخرجات تعد مسودات أولية غير معتمدة حتى تراجع بشريا وتعتمد رسميا.</p>
+        <p data-lang="en">Any output generated by a generative AI system. All AI outputs are considered unapproved initial drafts until reviewed, verified, and formally approved.</p>
+      </div>
+      <div class="def-card">
+        <div class="def-card-title" data-lang="ar">إنسان في الحلقة</div>
+        <div class="def-card-title" data-lang="en">Human-in-the-Loop</div>
+        <div class="def-card-sub">Human-in-the-Loop</div>
+        <p data-lang="ar">مبدأ حوكمة إلزامي يفرض المراجعة البشرية والتحقق والاعتماد النهائي لجميع المخرجات الناتجة عن الأنشطة المدعومة بالذكاء الاصطناعي.</p>
+        <p data-lang="en">A mandatory governance principle requiring human review, verification, and final approval of all outputs from AI-supported activities — ensuring accuracy, accountability, and professional compliance.</p>
+      </div>
+      <div class="def-card">
+        <div class="def-card-title" data-lang="ar">الأمر (البرومبت)</div>
+        <div class="def-card-title" data-lang="en">Prompt</div>
+        <div class="def-card-sub">Prompt</div>
+        <p data-lang="ar">تعليمات مكتوبة تستخدم لتوجيه نظام الذكاء الاصطناعي لتنفيذ مهمة محددة، وتشمل تحديد الدور والسياق والمطلوب والقيود وتنسيق المخرجات.</p>
+        <p data-lang="en">Written instructions used to direct an AI system to perform a specific task or produce certain outputs. Includes role definition, context, requirements, constraints, and output format.</p>
+      </div>
+      <div class="def-card">
+        <div class="def-card-title" data-lang="ar">الأمر المهيكل</div>
+        <div class="def-card-title" data-lang="en">Structured Prompt</div>
+        <div class="def-card-sub">Structured Prompt</div>
+        <p data-lang="ar">نوع من الأوامر يتم فيه تحديد عناصر التوجيه بشكل صريح ومنظم، يستخدم للحد من الغموض وتقليل احتمالية المخرجات المتخيلة أو غير الدقيقة.</p>
+        <p data-lang="en">A type of prompt with clearly and systematically defined guidance elements. Used to reduce ambiguity and minimize the likelihood of hallucinated or inaccurate outputs.</p>
+      </div>
+      <div class="def-card">
+        <div class="def-card-title" data-lang="ar">الذكاء الاصطناعي التوكيلي</div>
+        <div class="def-card-title" data-lang="en">Agentic AI</div>
+        <div class="def-card-sub">Agentic AI</div>
+        <p data-lang="ar">نظام برمجي يعتمد على خوارزميات الذكاء الاصطناعي ويتسم بإدراك البيئة المحيطة وتفسير المعلومات وتحديد الأهداف واتخاذ القرارات بشكل ذاتي.</p>
+        <p data-lang="en">A software system relying on AI algorithms, characterized by environmental perception, information interpretation, goal setting, and autonomous decision-making without constant human supervision.</p>
+      </div>
+      <div class="def-card">
+        <div class="def-card-title" data-lang="ar">البرمجة التوليدية</div>
+        <div class="def-card-title" data-lang="en">Vibe Coding</div>
+        <div class="def-card-sub">Vibe Coding</div>
+        <p data-lang="ar">نهج برمجي مدعوم بالذكاء الاصطناعي، يقوم فيه المستخدمون بوصف ما يرغبون في تنفيذه بالعبارات الطبيعية، لتتولى أدوات الذكاء الاصطناعي توليد الكود البرمجي.</p>
+        <p data-lang="en">An AI-powered programming approach where users describe what they want to build in natural language, while AI tools handle the actual code generation — making development accessible and faster.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       3. AI TRANSITION & ROLES
+  ══════════════════════════════════════════════ -->
+  <section class="section-card" id="transition">
+    <div class="section-header">
+      <div class="section-icon">🔄</div>
+      <div>
+        <div class="section-title" data-lang="ar">التحول إلى بيئة مدعومة بالذكاء الاصطناعي</div>
+        <div class="section-title" data-lang="en">Transition to AI-Supported Environment</div>
+      </div>
+    </div>
+    <div class="prose">
+      <p data-lang="ar">
+        لا يتمثل التحول إلى بيئة مدعومة بالذكاء الاصطناعي في مجرد إضافة أدوات جديدة إلى بيئة العمل، بل في
+        <strong>إعادة تشكيل طريقة التفكير واتخاذ القرار</strong> وتنفيذ المهام داخل فرق التطوير.
+      </p>
+      <p data-lang="en">
+        Transitioning to an AI-supported development environment is not merely about adding new tools to the workflow — it involves <strong>reshaping how decisions are made</strong> and tasks are executed within development teams.
+      </p>
+    </div>
+
+    <div class="key-points">
+      <div class="key-point">
+        <div class="key-point-icon">🤖</div>
+        <p data-lang="ar"><strong>دور الذكاء الاصطناعي التوكيلي:</strong> تنفيذ الأنشطة التشغيلية مثل بناء الكود البرمجي وتشغيل الاختبارات وتطوير الأنظمة بشكل مستمر.</p>
+        <p data-lang="en"><strong>Agentic AI Role:</strong> Executing operational activities such as building code, running tests, and continuously developing systems within the SDLC.</p>
+      </div>
+      <div class="key-point">
+        <div class="key-point-icon">👤</div>
+        <p data-lang="ar"><strong>دور المطور البشري:</strong> توجيه القرارات الجوهرية، مراجعة التغييرات البرمجية، تقييم جاهزية الإصدارات، والإشراف على قرارات النشر.</p>
+        <p data-lang="en"><strong>Developer Role:</strong> Directing core decisions, reviewing code changes, assessing release readiness, and overseeing deployment decisions.</p>
+      </div>
+      <div class="key-point">
+        <div class="key-point-icon">🔍</div>
+        <p data-lang="ar"><strong>نقاط الإشراف البشري في SDLC:</strong> مراجعة التغييرات قبل الدمج، تقييم جاهزية الإصدارات، الإشراف على النشر أو التراجع، وتفسير السلوكيات غير المتوقعة.</p>
+        <p data-lang="en"><strong>Human Oversight Points in SDLC:</strong> Reviewing changes before merging, assessing release readiness, overseeing deploy/rollback decisions, and interpreting unexpected behaviors.</p>
+      </div>
+      <div class="key-point">
+        <div class="key-point-icon">⚖️</div>
+        <p data-lang="ar"><strong>الإشراف البشري:</strong> ليس عائقا أمام الأتمتة، بل شرطا أساسيا لتمكينها بشكل آمن ومستدام.</p>
+        <p data-lang="en"><strong>Human Oversight:</strong> Not a barrier to automation, but a fundamental prerequisite for enabling it safely and sustainably.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       4. GLOBAL TRENDS
+  ══════════════════════════════════════════════ -->
+  <section class="section-card" id="trends">
+    <div class="section-header">
+      <div class="section-icon">🌍</div>
+      <div>
+        <div class="section-title" data-lang="ar">التوجهات العالمية</div>
+        <div class="section-title" data-lang="en">Global Trends</div>
+        <div class="section-title-en" data-lang="ar">Global Trends in AI-Assisted Development</div>
+      </div>
+    </div>
+    <div class="prose">
+      <p data-lang="ar">تشير التوجهات العالمية إلى تسارع ملحوظ في تبني أدوات الذكاء الاصطناعي، وبخاصة الذكاء الاصطناعي التوكيلي، ضمن بيئات تطوير البرمجيات في كبرى الشركات والمؤسسات التقنية.</p>
+      <p data-lang="en">Global trends indicate a marked acceleration in adopting AI tools — particularly Agentic AI — within software development environments in major companies and technical organizations.</p>
+    </div>
+    <div class="company-grid">
+      <div class="company-card">
+        <div class="company-name">🏢 Microsoft</div>
+        <p data-lang="ar">تتبنى استخدام GitHub Copilot كجزء من سير العمل اليومي لفرقها الهندسية. تساهم هذه الأدوات في توليد حوالي <strong>30%</strong> من الكود البرمجي المنتج داخليا.</p>
+        <p data-lang="en">Adopts GitHub Copilot as part of daily engineering workflows. These tools contribute to generating approximately <strong>30%</strong> of internally produced code.</p>
+      </div>
+      <div class="company-card">
+        <div class="company-name">🔍 Google</div>
+        <p data-lang="ar">تعتمد على دمج قدرات الذكاء الاصطناعي داخل بيئات التطوير الرسمية باستخدام نموذج Gemini. حوالي <strong>25%</strong> من الكود البرمجي الجديد يتم توليده باستخدام أدوات الذكاء الاصطناعي ثم يراجع بشريا.</p>
+        <p data-lang="en">Integrates AI capabilities within formal development environments using Gemini. Approximately <strong>25%</strong> of new code is generated using AI tools then reviewed by humans.</p>
+      </div>
+      <div class="company-card">
+        <div class="company-name">📦 Amazon</div>
+        <p data-lang="ar">تستخدم Amazon CodeWhisperer لدعم كتابة الكود البرمجي وتحسينه وفحصه أمنيا، مدمجة ضمن عمليات التكامل المستمر والتسليم المستمر (CI/CD).</p>
+        <p data-lang="en">Uses Amazon CodeWhisperer for code writing, improvement, and security inspection, integrated within CI/CD pipelines to reduce manual effort and support execution speed.</p>
+      </div>
+      <div class="company-card">
+        <div class="company-name">💼 Accenture</div>
+        <p data-lang="ar">اعتمدت أدوات الذكاء الاصطناعي في تطوير البرمجيات كجزء من ممارساتها المؤسسية لدعم فرقها التقنية في مشاريع العملاء، مما انعكس على جودة الحلول التقنية وسرعة تسليمها.</p>
+        <p data-lang="en">Adopted AI tools in software development as part of institutional practices to support technical teams on client projects, improving quality of technical solutions and delivery speed.</p>
+      </div>
+      <div class="company-card">
+        <div class="company-name">🛍️ Shopify</div>
+        <p data-lang="ar">اتخذت موقفا مؤسسيا واضحا تجاه استخدام الذكاء الاصطناعي، حيث أصبح استخدام أدوات الذكاء الاصطناعي <strong>جزءا من التوقعات الأساسية</strong> من الموظفين، بما في ذلك فرق تطوير البرمجيات.</p>
+        <p data-lang="en">Took a clear institutional stance on AI adoption, making the use of AI tools <strong>a core expectation</strong> from employees — including software development teams — for daily code writing, analysis, and improvement.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       5. PROMPT BEST PRACTICES
+  ══════════════════════════════════════════════ -->
+  <section class="section-card" id="prompts">
+    <div class="section-header">
+      <div class="section-icon">✍️</div>
+      <div>
+        <div class="section-title" data-lang="ar">أفضل الممارسات في بناء الأوامر</div>
+        <div class="section-title" data-lang="en">Prompt Engineering Best Practices</div>
+      </div>
+    </div>
+
+    <!-- Prompt Structure Table -->
+    <h3 style="font-size:1.05rem;font-weight:800;color:var(--primary);margin-bottom:12px;" data-lang="ar">بنية الأمر المهيكل — العناصر الستة</h3>
+    <h3 style="font-size:1.05rem;font-weight:800;color:var(--primary);margin-bottom:12px;" data-lang="en">Structured Prompt — Six Core Elements</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-lang="ar">العنصر</th><th data-lang="en">Element</th>
+            <th data-lang="ar">الوصف</th><th data-lang="en">Description</th>
+            <th data-lang="ar">الغاية</th><th data-lang="en">Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="td-badge">Role</span></td>
+            <td data-lang="ar">المنظور أو الشخصية التي يطلب من الذكاء الاصطناعي تبنيها</td>
+            <td data-lang="en">The perspective or persona asked of the AI</td>
+            <td data-lang="ar">تحديد طريقة التفكير المطلوبة</td>
+            <td data-lang="en">Define the required thinking approach</td>
+          </tr>
+          <tr>
+            <td><span class="td-badge">Context</span></td>
+            <td data-lang="ar">معلومات الخلفية وتفاصيل موضوع الاختبار</td>
+            <td data-lang="en">Background information and test subject details</td>
+            <td data-lang="ar">توفير بيئة العمل ونطاق النظام قيد الاختبار</td>
+            <td data-lang="en">Provide work environment and system scope</td>
+          </tr>
+          <tr>
+            <td><span class="td-badge">Instructions</span></td>
+            <td data-lang="ar">الأوامر والمهام المطلوب تنفيذها بشكل مباشر</td>
+            <td data-lang="en">Commands and tasks to be executed directly</td>
+            <td data-lang="ar">تحديد نوع المخرجات المطلوبة من النظام</td>
+            <td data-lang="en">Define the type of outputs required from the system</td>
+          </tr>
+          <tr>
+            <td><span class="td-badge">Input Data</span></td>
+            <td data-lang="ar">الوثائق أو القطع الداعمة</td>
+            <td data-lang="en">Supporting documents or code snippets</td>
+            <td data-lang="ar">تحديد مصادر ومدخلات المعلومات اللازمة للتنفيذ</td>
+            <td data-lang="en">Specify information sources and inputs needed for execution</td>
+          </tr>
+          <tr>
+            <td><span class="td-badge">Constraints</span></td>
+            <td data-lang="ar">الضوابط أو الاعتبارات الواجب الالتزام بها</td>
+            <td data-lang="en">Constraints or considerations to be adhered to</td>
+            <td data-lang="ar">تحديد الحدود والضوابط التي يجب على النظام الالتزام بها</td>
+            <td data-lang="en">Define boundaries and constraints the system must observe</td>
+          </tr>
+          <tr>
+            <td><span class="td-badge">Output Format</span></td>
+            <td data-lang="ar">الشكل المتوقع للاستجابة</td>
+            <td data-lang="en">Expected form of the response</td>
+            <td data-lang="ar">تحديد شكل وصيغة عرض المخرجات المطلوبة</td>
+            <td data-lang="en">Specify the format and presentation of required outputs</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Prompt Techniques -->
+    <h3 style="font-size:1.05rem;font-weight:800;color:var(--primary);margin:28px 0 16px;" data-lang="ar">أساليب صياغة الأوامر</h3>
+    <h3 style="font-size:1.05rem;font-weight:800;color:var(--primary);margin:28px 0 16px;" data-lang="en">Prompt Crafting Techniques</h3>
+    <div class="technique-grid">
+      <div class="technique-card">
+        <div class="technique-num">01</div>
+        <div class="technique-title" data-lang="ar">تسلسل الأوامر</div>
+        <div class="technique-title" data-lang="en">Prompt Chaining</div>
+        <div class="technique-en">Prompt Chaining</div>
+        <p data-lang="ar">تقسيم المهمة المعقدة إلى سلسلة من الخطوات المتتابعة، مع مراجعة مخرجات كل خطوة قبل الانتقال إلى التالية. مناسب للمهام متعددة المراحل.</p>
+        <p data-lang="en">Dividing a complex task into a sequence of sequential steps, reviewing each step's output before proceeding. Ideal for multi-phase tasks like multi-stage test design.</p>
+      </div>
+      <div class="technique-card">
+        <div class="technique-num">02</div>
+        <div class="technique-title" data-lang="ar">الأوامر الوصفية</div>
+        <div class="technique-title" data-lang="en">Meta Prompting</div>
+        <div class="technique-en">Meta Prompting</div>
+        <p data-lang="ar">استخدام الذكاء الاصطناعي ذاته للمساعدة في إنشاء أو تحسين صياغة الأوامر. يفيد في الحالات المعقدة التي يصعب فيها صياغة أمر دقيق من المحاولة الأولى.</p>
+        <p data-lang="en">Using AI itself to help create or improve prompt phrasing. Useful for complex cases where crafting an accurate prompt on the first try is difficult.</p>
+      </div>
+      <div class="technique-card">
+        <div class="technique-num">03</div>
+        <div class="technique-title" data-lang="ar">الأوامر العامة</div>
+        <div class="technique-title" data-lang="en">Broad-Text Prompting</div>
+        <div class="technique-en">Broad-Text Prompting</div>
+        <p data-lang="ar">استخدام أوامر عامة تركز على الهدف الكلي دون فرض قيود تفصيلية. تستخدم في المراحل الاستكشافية المبكرة لتوليد الأفكار الأولية.</p>
+        <p data-lang="en">Using high-level prompts focused on the overall goal without detailed restrictions. Used in early exploratory stages to generate initial ideas and explore alternatives.</p>
+      </div>
+      <div class="technique-card">
+        <div class="technique-num">04</div>
+        <div class="technique-title" data-lang="ar">الأوامر المحددة</div>
+        <div class="technique-title" data-lang="en">Specific-Text Prompting</div>
+        <div class="technique-en">Specific-Text Prompting</div>
+        <p data-lang="ar">صياغة أوامر دقيقة ومقيدة تتضمن تعليمات واضحة وحدودا محددة وتنسيقا صارما. مناسب للمهام التنفيذية التي تتطلب مخرجات دقيقة وقابلة للاستخدام المباشر.</p>
+        <p data-lang="en">Precise, constrained prompts with clear instructions, defined limits, and strict output formatting. Suitable for execution tasks requiring accurate, directly usable outputs.</p>
+      </div>
+      <div class="technique-card">
+        <div class="technique-num">05</div>
+        <div class="technique-title" data-lang="ar">أوامر بأمثلة قليلة</div>
+        <div class="technique-title" data-lang="en">Few-Shot Prompting</div>
+        <div class="technique-en">Few-Shot Prompting</div>
+        <p data-lang="ar">تزويد نموذج الذكاء الاصطناعي بعدد من الأمثلة الممثلة للمخرج المطلوب لتوضيح البنية والأسلوب. مناسب عند الحاجة للالتزام بمعايير مؤسسية أو قوالب محددة.</p>
+        <p data-lang="en">Providing the AI model with representative examples of the desired output to clarify structure and style. Suitable when adherence to institutional standards or specific templates is required.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       6. SDLC USE CASES
+  ══════════════════════════════════════════════ -->
+  <section class="section-card" id="sdlc">
+    <div class="section-header">
+      <div class="section-icon">⚙️</div>
+      <div>
+        <div class="section-title" data-lang="ar">استخدام أدوات الذكاء الاصطناعي في دورة حياة تطوير البرمجيات</div>
+        <div class="section-title" data-lang="en">AI Tools in the Software Development Life Cycle (SDLC)</div>
+      </div>
+    </div>
+
+    <!-- Phase tabs -->
+    <div class="phase-tabs">
+      <button class="phase-tab active" onclick="showPhase('design',this)">
+        <span data-lang="ar">🎨 التصميم</span><span data-lang="en">🎨 Design</span>
+      </button>
+      <button class="phase-tab" onclick="showPhase('coding',this)">
+        <span data-lang="ar">💻 البرمجة</span><span data-lang="en">💻 Coding</span>
+      </button>
+      <button class="phase-tab" onclick="showPhase('testing',this)">
+        <span data-lang="ar">🧪 الاختبار</span><span data-lang="en">🧪 Testing</span>
+      </button>
+    </div>
+
+    <!-- Design Phase -->
+    <div id="phase-design" class="phase-content active">
+      <div class="info-box">
+        <div class="info-box-icon">🎨</div>
+        <div class="info-box-text">
+          <strong data-lang="ar">مرحلة التصميم (UX/UI):</strong>
+          <strong data-lang="en">Design Phase (UX/UI):</strong>
+          <span data-lang="ar"> أحدث الذكاء الاصطناعي التوليدي (GenUI) تحولا جذريا، حيث انتقل من مجرد أداة لأتمتة المهام البسيطة ليصبح شريكا إبداعيا وتعاونيا يساهم في إعادة تشكيل سير العمل الاحترافي.</span>
+          <span data-lang="en"> Generative AI (GenUI) has brought radical transformation, transitioning from a simple automation tool to a creative and collaborative partner reshaping professional workflows.</span>
+        </div>
+      </div>
+      <div class="use-case-list">
+        <div class="use-case-item">
+          <div class="use-case-num">1</div>
+          <div>
+            <div class="use-case-title" data-lang="ar">تنقيح أسئلة الاستبيانات بالذكاء الاصطناعي</div>
+            <div class="use-case-title" data-lang="en">Survey Question Refinement</div>
+            <p data-lang="ar">توظيف النماذج اللغوية كأداة مراجعة استباقية للكشف عن الأخطاء المنهجية في مسودات الاستبيانات، باستخدام شخصيات المستخدمين لتحديد الغموض والأسئلة المزدوجة.</p>
+            <p data-lang="en">Using language models as a proactive review tool to detect methodological errors in survey drafts, employing user personas to identify ambiguity, double-barreled questions, and perceptual problems before launch.</p>
+          </div>
+        </div>
+        <div class="use-case-item">
+          <div class="use-case-num">2</div>
+          <div>
+            <div class="use-case-title" data-lang="ar">تحويل المخططات الهيكلية إلى نماذج رقمية</div>
+            <div class="use-case-title" data-lang="en">Wireframe to Design Mockup</div>
+            <p data-lang="ar">رفع صورة من مخطط هيكلي يدوي ليقوم الذكاء الاصطناعي بتحويله إلى نموذج أولي. يسرع الانتقال من مرحلة التفكير الورقي إلى النمذجة السريعة.</p>
+            <p data-lang="en">Uploading a hand-drawn wireframe image for AI to convert into an initial digital mockup. Speeds up the transition from paper-based thinking to rapid prototyping.</p>
+          </div>
+        </div>
+        <div class="use-case-item">
+          <div class="use-case-num">3</div>
+          <div>
+            <div class="use-case-title" data-lang="ar">تحويل التصميم إلى كود برمجي</div>
+            <div class="use-case-title" data-lang="en">Design-to-Code</div>
+            <p data-lang="ar">توليد الكود البرمجي أو المكونات بشكل مباشر، مما يتيح للمصممين إنشاء نماذج أولية وظيفية يمكن للمستخدمين التفاعل معها عبر المتصفح.</p>
+            <p data-lang="en">Generating code or components directly, allowing designers to create functional prototypes that users can interact with via the browser, providing more accurate simulation of the final experience.</p>
+          </div>
+        </div>
+        <div class="use-case-item">
+          <div class="use-case-num">4</div>
+          <div>
+            <div class="use-case-title" data-lang="ar">فحص إمكانية الوصول</div>
+            <div class="use-case-title" data-lang="en">Accessibility / WCAG Audit</div>
+            <p data-lang="ar">تحليل مشكلات إمكانية الوصول مثل تباين الألوان وأحجام الخطوط وهيكلية العناصر باستخدام أدوات الفحص الآلي المتوافقة مع معايير WCAG.</p>
+            <p data-lang="en">Analyzing accessibility issues such as color contrast, font sizes, and element hierarchy using automated inspection tools compliant with WCAG standards.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Coding Phase -->
+    <div id="phase-coding" class="phase-content">
+      <div class="info-box">
+        <div class="info-box-icon">💻</div>
+        <div class="info-box-text">
+          <strong data-lang="ar">مرحلة البرمجة:</strong>
+          <strong data-lang="en">Coding Phase:</strong>
+          <span data-lang="ar"> يظل المطور صاحب القرار والمسؤولية، فالأدوات تسرع وتساعد، لكنها لا تغني عن الفهم العميق للمتطلبات، ولا عن المراجعة الدقيقة، ولا عن الحكم الهندسي في القرارات المعمارية.</span>
+          <span data-lang="en"> The developer remains the decision-maker and responsible party. Tools accelerate and assist, but they don't replace deep understanding of requirements, meticulous review, or engineering judgment in architectural decisions.</span>
+        </div>
+      </div>
+      <div class="use-case-list">
+        <div class="use-case-item">
+          <div class="use-case-num">1</div>
+          <div>
+            <div class="use-case-title" data-lang="ar">كتابة الكود (Code Generation)</div>
+            <div class="use-case-title" data-lang="en">Code Generation</div>
+            <p data-lang="ar">تستخدم أدوات الذكاء الاصطناعي كمساعد برمجي لتسريع التطوير من خلال توليد دوال كاملة، إنشاء نقاط نهاية (APIs)، وتصميم مكونات الواجهة الأمامية وفق متطلبات محددة.</p>
+            <p data-lang="en">AI tools are used as a programming assistant to accelerate development by generating complete functions, creating API endpoints, and designing frontend components according to specified requirements.</p>
+          </div>
+        </div>
+        <div class="use-case-item">
+          <div class="use-case-num">2</div>
+          <div>
+            <div class="use-case-title" data-lang="ar">مراجعة الكود (Code Review)</div>
+            <div class="use-case-title" data-lang="en">Code Review</div>
+            <p data-lang="ar">تساعد في إجراء مراجعات أولية تشمل الفحص الأمني، اكتشاف الأنماط الخطرة، وتقييم جودة الكود وفق معايير معروفة مثل OWASP و Clean Code.</p>
+            <p data-lang="en">Assists in conducting preliminary reviews including security inspection, dangerous pattern detection, and code quality assessment according to known standards like OWASP and Clean Code.</p>
+          </div>
+        </div>
+        <div class="use-case-item">
+          <div class="use-case-num">3</div>
+          <div>
+            <div class="use-case-title" data-lang="ar">إعادة الهيكلة (Refactoring)</div>
+            <div class="use-case-title" data-lang="en">Refactoring</div>
+            <p data-lang="ar">تستخدم لتحليل بنية الكود واقتراح تحسينات تتعلق بتطبيق مبادئ التصميم الجيد مثل SOLID، تفكيك الدوال الضخمة، وتقليل التعقيد البرمجي.</p>
+            <p data-lang="en">Used to analyze code structure and suggest improvements related to applying good design principles like SOLID, decomposing large functions, and reducing code complexity.</p>
+          </div>
+        </div>
+        <div class="use-case-item">
+          <div class="use-case-num">4</div>
+          <div>
+            <div class="use-case-title" data-lang="ar">التوثيق (Documentation)</div>
+            <div class="use-case-title" data-lang="en">Documentation</div>
+            <p data-lang="ar">تساعد في توليد وثائق تقنية مثل API Documentation وكتابة ملفات README وشرح منطق الكود. يسهم في تحسين نقل المعرفة داخل الفرق التقنية.</p>
+            <p data-lang="en">Assists in generating technical documents such as API Documentation, writing README files, and explaining code logic — improving knowledge transfer within technical teams.</p>
+          </div>
+        </div>
+        <div class="use-case-item">
+          <div class="use-case-num">5</div>
+          <div>
+            <div class="use-case-title" data-lang="ar">تشخيص الأخطاء (Debugging)</div>
+            <div class="use-case-title" data-lang="en">Debugging</div>
+            <p data-lang="ar">يمكن الاستفادة من الذكاء الاصطناعي في تحليل رسائل الأخطاء وسجل التتبع، والمساعدة في تتبع مصدر الخلل، واقتراح حلول أو خطوات تشخيص محتملة.</p>
+            <p data-lang="en">AI can be leveraged to analyze error messages and stack traces, assist in tracing the source of faults, and suggest potential solutions or diagnostic steps.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Testing Phase -->
+    <div id="phase-testing" class="phase-content">
+      <div class="info-box">
+        <div class="info-box-icon">🧪</div>
+        <div class="info-box-text">
+          <strong data-lang="ar">مرحلة الاختبار:</strong>
+          <strong data-lang="en">Testing Phase:</strong>
+          <span data-lang="ar"> يساهم الذكاء الاصطناعي في دعم فرق الجودة من خلال تحليل المتطلبات وتوليد حالات اختبار أكثر دقة، واكتشاف المخاطر والمشكلات المحتملة في وقت مبكر.</span>
+          <span data-lang="en"> AI contributes to supporting quality teams by analyzing requirements, generating more accurate test cases, and identifying potential risks and issues early.</span>
+        </div>
+      </div>
+      <div class="use-case-list">
+        <div class="use-case-item">
+          <div class="use-case-num">1</div>
+          <div>
+            <div class="use-case-title" data-lang="ar">تحليل المتطلبات وتصميم الاختبارات</div>
+            <div class="use-case-title" data-lang="en">Requirements Analysis & Test Design</div>
+            <p data-lang="ar">تسهم في تحليل المتطلبات الوظيفية وتحويلها إلى نماذج اختبار منظمة تشمل سيناريوهات وحالات اختبار تغطي جميع المسارات البرمجية المحتملة منذ المراحل المبكرة.</p>
+            <p data-lang="en">Assists in analyzing functional requirements and converting them into structured test models covering all potential code paths from early stages — enhancing coverage comprehensiveness.</p>
+          </div>
+        </div>
+        <div class="use-case-item">
+          <div class="use-case-num">2</div>
+          <div>
+            <div class="use-case-title" data-lang="ar">أتمتة الاختبارات</div>
+            <div class="use-case-title" data-lang="en">Test Automation</div>
+            <p data-lang="ar">توليد أكواد أتمتة قابلة للصيانة، وقابلة لإعادة الاستخدام، ومتوافقة مع المعايير المعتمدة. يتكون تنفيذ أتمتة الاختبارات من خطوات مترابطة تتطلب التحقق المستقل من كل مرحلة.</p>
+            <p data-lang="en">Generating maintainable, reusable automation code compliant with adopted standards. Test automation implementation consists of interconnected steps requiring independent verification at each phase.</p>
+          </div>
+        </div>
+        <div class="use-case-item">
+          <div class="use-case-num">3</div>
+          <div>
+            <div class="use-case-title" data-lang="ar">إعداد بيانات الاختبار</div>
+            <div class="use-case-title" data-lang="en">Test Data Preparation</div>
+            <p data-lang="ar">إنشاء بيانات اختبار اصطناعية وواقعية تحاكي سيناريوهات الاستخدام الفعلية والحالات الحدية، مع ضمان الامتثال لمتطلبات الخصوصية وأتمتة تجهيز البيانات.</p>
+            <p data-lang="en">Creating synthetic, realistic test data mimicking actual usage scenarios and edge cases, while ensuring privacy compliance and automating data preparation for test environments.</p>
+          </div>
+        </div>
+        <div class="use-case-item">
+          <div class="use-case-num">4</div>
+          <div>
+            <div class="use-case-title" data-lang="ar">اختبارات الأداء</div>
+            <div class="use-case-title" data-lang="en">Performance Testing</div>
+            <p data-lang="ar">محاكاة أحمال استخدام واقعية ومعقدة، وتحليل استجابة النظام تحت الضغط، بهدف الكشف المبكر عن مشكلات الأداء ونقاط الاختناق وتقييم قدرة النظام على التوسع.</p>
+            <p data-lang="en">Simulating realistic and complex usage loads, analyzing system response under pressure, for early detection of performance issues, bottlenecks, and assessing system scalability before launch.</p>
+          </div>
+        </div>
+        <div class="use-case-item">
+          <div class="use-case-num">5</div>
+          <div>
+            <div class="use-case-title" data-lang="ar">تحليل نتائج الاختبار وإعداد التقارير</div>
+            <div class="use-case-title" data-lang="en">Test Results Analysis & Reporting</div>
+            <p data-lang="ar">تجميع النتائج وتلخيص السجلات وتصنيف العيوب حسب الخطورة والتأثير، وتقديم تقارير تحليلية تدعم اتخاذ قرارات جاهزية البرمجيات للإصدار.</p>
+            <p data-lang="en">Aggregating results, summarizing logs, classifying defects by severity and impact, and providing analytical reports supporting software release-readiness decision-making.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       6.5 COMPLETE PRACTICAL EXAMPLE
+  ══════════════════════════════════════════════ -->
+  <section class="section-card" id="example">
+    <div class="section-header">
+      <div class="section-icon">🧪</div>
+      <div>
+        <div class="section-title" data-lang="ar">مثال عملي كامل – من الفكرة إلى الكود</div>
+        <div class="section-title" data-lang="en">Complete Practical Example – From Idea to Code</div>
+      </div>
+    </div>
+
+    <div class="prose">
+      <p data-lang="ar">
+        يوضح هذا المثال كيف يمكن لمطور استخدام أسلوب <strong>البرمجة التوليدية (Vibe Coding)</strong> لبناء نموذج تسجيل مستخدم جديد في تطبيق ويب، مع تطبيق مبادئ الأمر المهيكل وإشراك الإنسان في الحلقة.
+      </p>
+      <p data-lang="en">
+        This example illustrates how a developer can use <strong>Vibe Coding</strong> to build a new user registration form in a web application, applying structured prompt principles and Human-in-the-Loop governance.
+      </p>
+    </div>
+
+    <!-- Step 1: User's natural description -->
+    <div style="margin-top:24px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <div style="background:var(--primary);color:#fff;border-radius:50%;min-width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;">1</div>
+        <div>
+          <div style="font-weight:800;color:var(--primary);font-size:1rem;" data-lang="ar">المطلوب: وصف المهمة بلغة طبيعية</div>
+          <div style="font-weight:800;color:var(--primary);font-size:1rem;" data-lang="en">Step 1: Describe the Task in Natural Language</div>
+        </div>
+      </div>
+      <div style="background:#f0f4ff;border-right:4px solid var(--primary-light);border-radius:0 10px 10px 0;padding:16px 20px;font-size:0.92rem;color:#2a3a5e;line-height:1.85;" class="rtl-block">
+        <em>"أريد صفحة تسجيل مستخدم جديد باللغة العربية تحتوي على حقول: الاسم الكامل، البريد الإلكتروني، كلمة المرور، وتأكيد كلمة المرور. يجب أن يتحقق النموذج من صحة المدخلات ويظهر رسائل خطأ واضحة، مع زر إرسال يفعل فقط عند اكتمال جميع الحقول."</em>
+      </div>
+      <div style="background:#f0f4ff;border-left:4px solid var(--primary-light);border-radius:10px 0 0 10px;padding:16px 20px;font-size:0.92rem;color:#2a3a5e;line-height:1.85;" class="ltr-block">
+        <em>"I want an Arabic user registration page with fields: Full Name, Email, Password, and Confirm Password. The form should validate inputs and show clear error messages, with a submit button only enabled when all fields are complete."</em>
+      </div>
+    </div>
+
+    <!-- Step 2: Structured Prompt -->
+    <div style="margin-top:28px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <div style="background:var(--accent);color:#fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;">2</div>
+        <div>
+          <div style="font-weight:800;color:var(--accent);font-size:1rem;" data-lang="ar">بناء الأمر المهيكل (Structured Prompt)</div>
+          <div style="font-weight:800;color:var(--accent);font-size:1rem;" data-lang="en">Step 2: Build the Structured Prompt</div>
+        </div>
+      </div>
+      <div style="background:#f8fffe;border:1.5px solid var(--accent);border-radius:10px;padding:20px 24px;font-size:0.88rem;line-height:2;font-family:'Courier New',monospace;color:#1a3a2a;white-space:pre-wrap;">
+<strong data-lang="ar" style="font-family:'Cairo',sans-serif;font-size:0.92rem;display:block;margin-bottom:12px;color:var(--accent);">الأمر المهيكل المرسل لنموذج الذكاء الاصطناعي:</strong>
+<strong data-lang="en" style="font-family:'Inter',sans-serif;font-size:0.92rem;display:block;margin-bottom:12px;color:var(--accent);">Structured Prompt sent to the AI model:</strong>
+<span style="color:#888;">## الدور (Role)</span>
+أنت مطور واجهات أمامية (Frontend Developer) متخصص في HTML5 وCSS3 وJavaScript.
+
+<span style="color:#888;">## المهمة (Task)</span>
+اكتب كود HTML/CSS/JS لنموذج تسجيل مستخدم باللغة العربية.
+
+<span style="color:#888;">## المتطلبات التقنية (Technical Requirements)</span>
+- حقول: الاسم الكامل، البريد الإلكتروني، كلمة المرور، تأكيد كلمة المرور
+- التحقق من صحة البريد الإلكتروني بالتعبيرات النمطية (regex)
+- التحقق أن كلمة المرور لا تقل عن 8 أحرف وتحتوي على رقم وحرف خاص
+- التحقق من تطابق كلمة المرور وتأكيدها
+- تعطيل زر الإرسال حتى تكتمل جميع الحقول بشكل صحيح
+- عرض رسائل خطأ باللون الأحمر تحت كل حقل
+
+<span style="color:#888;">## القيود (Constraints)</span>
+- لا تستخدم مكتبات خارجية – Vanilla JS فقط
+- يجب أن يعمل النموذج بشكل مستقل (Standalone HTML)
+- استخدم اتجاه النص من اليمين إلى اليسار (RTL)
+
+<span style="color:#888;">## تنسيق المخرجات (Output Format)</span>
+- كود HTML كامل داخل وسم `&lt;!DOCTYPE html&gt;`
+- تعليقات توضيحية لكل قسم رئيسي
+      </div>
+    </div>
+
+    <!-- Step 3: AI Output -->
+    <div style="margin-top:28px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <div style="background:#7b2d8b;color:#fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;">3</div>
+        <div>
+          <div style="font-weight:800;color:#7b2d8b;font-size:1rem;" data-lang="ar">مخرج الذكاء الاصطناعي (AI Draft) – مسودة أولية</div>
+          <div style="font-weight:800;color:#7b2d8b;font-size:1rem;" data-lang="en">Step 3: AI Draft Output – Initial Draft</div>
+        </div>
+      </div>
+      <div style="background:#fafafa;border:1.5px solid #d0d9e8;border-radius:10px;overflow:hidden;">
+        <div style="background:#1e1e2e;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;">
+          <span style="color:#6c7086;font-family:'Courier New',monospace;font-size:0.82rem;">registration.html</span>
+          <span style="background:#f5a623;color:#1a2340;border-radius:4px;padding:2px 10px;font-size:0.75rem;font-weight:700;" data-lang="ar">🤖 مسودة AI – تخضع للمراجعة</span>
+          <span style="background:#f5a623;color:#1a2340;border-radius:4px;padding:2px 10px;font-size:0.75rem;font-weight:700;" data-lang="en">🤖 AI Draft – Pending Review</span>
+        </div>
+        <pre style="margin:0;padding:20px;font-family:'Courier New',monospace;font-size:0.82rem;line-height:1.7;color:#333;overflow-x:auto;background:#f8f9fc;"><code><span style="color:#666;">&lt;!-- نموذج تسجيل مستخدم - HTML/CSS/JS --&gt;</span>
+&lt;!DOCTYPE html&gt;
+&lt;html lang="ar" dir="rtl"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;تسجيل مستخدم جديد&lt;/title&gt;
+  &lt;style&gt;
+    <span style="color:#666;">/* --- التنسيق الأساسي --- */</span>
+    body { font-family: 'Cairo', sans-serif; background: #f4f6fa;
+           display: flex; justify-content: center; align-items: center;
+           min-height: 100vh; margin: 0; }
+    .form-card { background: #fff; border-radius: 16px;
+                 padding: 40px; width: 400px;
+                 box-shadow: 0 8px 32px rgba(0,0,0,0.10); }
+    h2 { color: #1A3A6B; margin-bottom: 24px; text-align: center; }
+
+    <span style="color:#666;">/* --- حقول الإدخال --- */</span>
+    .field { margin-bottom: 18px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px;
+            color: #333; font-size: 0.9rem; }
+    input { width: 100%; padding: 10px 14px; border: 1.5px solid #ccc;
+            border-radius: 8px; font-size: 0.95rem; font-family: inherit;
+            transition: border-color .2s; box-sizing: border-box; }
+    input:focus { outline: none; border-color: #1A3A6B; }
+    input.error { border-color: #e74c3c; }
+
+    <span style="color:#666;">/* --- رسائل الخطأ --- */</span>
+    .error-msg { color: #e74c3c; font-size: 0.8rem;
+                 margin-top: 4px; display: none; }
+    .error-msg.visible { display: block; }
+
+    <span style="color:#666;">/* --- زر الإرسال --- */</span>
+    button[type="submit"] { width: 100%; padding: 12px; background: #1A3A6B;
+      color: #fff; border: none; border-radius: 8px; font-size: 1rem;
+      font-family: inherit; font-weight: 700; cursor: pointer;
+      transition: background .2s; margin-top: 8px; }
+    button[type="submit"]:disabled { background: #aaa; cursor: not-allowed; }
+    button[type="submit"]:not(:disabled):hover { background: #2B5BA8; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="form-card"&gt;
+    &lt;h2&gt;إنشاء حساب جديد&lt;/h2&gt;
+    &lt;form id="regForm" novalidate&gt;
+
+      <span style="color:#666;">&lt;!-- حقل الاسم --&gt;</span>
+      &lt;div class="field"&gt;
+        &lt;label for="name"&gt;الاسم الكامل&lt;/label&gt;
+        &lt;input type="text" id="name" placeholder="أدخل اسمك الكامل"&gt;
+        &lt;div class="error-msg" id="nameErr"&gt;الاسم مطلوب (3 أحرف على الأقل)&lt;/div&gt;
+      &lt;/div&gt;
+
+      <span style="color:#666;">&lt;!-- حقل البريد الإلكتروني --&gt;</span>
+      &lt;div class="field"&gt;
+        &lt;label for="email"&gt;البريد الإلكتروني&lt;/label&gt;
+        &lt;input type="email" id="email" placeholder="example@domain.com"&gt;
+        &lt;div class="error-msg" id="emailErr"&gt;يرجى إدخال بريد إلكتروني صحيح&lt;/div&gt;
+      &lt;/div&gt;
+
+      <span style="color:#666;">&lt;!-- حقل كلمة المرور --&gt;</span>
+      &lt;div class="field"&gt;
+        &lt;label for="pass"&gt;كلمة المرور&lt;/label&gt;
+        &lt;input type="password" id="pass" placeholder="8+ أحرف، رقم، ورمز خاص"&gt;
+        &lt;div class="error-msg" id="passErr"&gt;8 أحرف على الأقل، تتضمن رقما ورمزا خاصا&lt;/div&gt;
+      &lt;/div&gt;
+
+      <span style="color:#666;">&lt;!-- حقل تأكيد كلمة المرور --&gt;</span>
+      &lt;div class="field"&gt;
+        &lt;label for="confirm"&gt;تأكيد كلمة المرور&lt;/label&gt;
+        &lt;input type="password" id="confirm" placeholder="أعد إدخال كلمة المرور"&gt;
+        &lt;div class="error-msg" id="confirmErr"&gt;كلمتا المرور غير متطابقتين&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;button type="submit" id="submitBtn" disabled&gt;إنشاء الحساب&lt;/button&gt;
+    &lt;/form&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    <span style="color:#666;">// دوال التحقق من صحة المدخلات</span>
+    const validators = {
+      name:    v => v.trim().length >= 3,
+      email:   v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+      pass:    v => /^(?=.*\d)(?=.*[!@#$%^&*]).{8,}$/.test(v),
+      confirm: v => v === document.getElementById('pass').value && v !== ''
+    };
+
+    const fields = ['name', 'email', 'pass', 'confirm'];
+    const valid  = { name: false, email: false, pass: false, confirm: false };
+
+    fields.forEach(id => {
+      document.getElementById(id).addEventListener('input', function() {
+        const ok = validators[id](this.value);
+        valid[id] = ok;
+        this.classList.toggle('error', !ok && this.value !== '');
+        const errEl = document.getElementById(id + 'Err');
+        if (errEl) errEl.classList.toggle('visible', !ok && this.value !== '');
+        document.getElementById('submitBtn').disabled =
+          !Object.values(valid).every(Boolean);
+      });
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </div>
+
+    <!-- Step 4: Human Review -->
+    <div style="margin-top:28px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <div style="background:#27ae60;color:#fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;">4</div>
+        <div>
+          <div style="font-weight:800;color:#27ae60;font-size:1rem;" data-lang="ar">المراجعة البشرية (Human-in-the-Loop) – إلزامية قبل الاعتماد</div>
+          <div style="font-weight:800;color:#27ae60;font-size:1rem;" data-lang="en">Step 4: Human Review (Human-in-the-Loop) – Mandatory Before Adoption</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;">
+        <div style="background:#eafaf1;border:1.5px solid #27ae60;border-radius:10px;padding:16px;">
+          <div style="font-weight:700;color:#1a6b3a;margin-bottom:8px;display:flex;align-items:center;gap:6px;">✅ <span data-lang="ar">ما تم التحقق منه</span><span data-lang="en">What Was Verified</span></div>
+          <ul style="list-style:disc;padding-right:18px;font-size:0.88rem;line-height:1.9;color:#2d4a35;" data-lang="ar">
+            <li>منطق التحقق من صحة البريد الإلكتروني</li>
+            <li>شرط كلمة المرور (8 أحرف + رقم + رمز)</li>
+            <li>تعطيل الزر بشكل صحيح</li>
+            <li>عمل الواجهة على المتصفحات الحديثة</li>
+          </ul>
+          <ul style="list-style:disc;padding-left:18px;font-size:0.88rem;line-height:1.9;color:#2d4a35;" data-lang="en">
+            <li>Email validation regex logic</li>
+            <li>Password strength requirement (8+ chars, digit, symbol)</li>
+            <li>Submit button disable/enable behavior</li>
+            <li>Cross-browser compatibility</li>
+          </ul>
+        </div>
+        <div style="background:#fef9e7;border:1.5px solid #f5a623;border-radius:10px;padding:16px;">
+          <div style="font-weight:700;color:#b37400;margin-bottom:8px;display:flex;align-items:center;gap:6px;">⚠️ <span data-lang="ar">ملاحظات المطور</span><span data-lang="en">Developer Notes</span></div>
+          <ul style="list-style:disc;padding-right:18px;font-size:0.88rem;line-height:1.9;color:#5a3a00;" data-lang="ar">
+            <li>أضف خاصية ARIA للوصولية (aria-describedby)</li>
+            <li>يجب إضافة CSRF Token عند الإرسال للخادم</li>
+            <li>النموذج يحتاج إلى تشفير HTTPS في الإنتاج</li>
+          </ul>
+          <ul style="list-style:disc;padding-left:18px;font-size:0.88rem;line-height:1.9;color:#5a3a00;" data-lang="en">
+            <li>Add ARIA attributes for accessibility (aria-describedby)</li>
+            <li>CSRF Token required when connecting to backend</li>
+            <li>Form requires HTTPS in production environment</li>
+          </ul>
+        </div>
+        <div style="background:#eaf4fb;border:1.5px solid #2980b9;border-radius:10px;padding:16px;">
+          <div style="font-weight:700;color:#1a4a6b;margin-bottom:8px;display:flex;align-items:center;gap:6px;">🔧 <span data-lang="ar">التحسينات المضافة بشريا</span><span data-lang="en">Human-Added Improvements</span></div>
+          <ul style="list-style:disc;padding-right:18px;font-size:0.88rem;line-height:1.9;color:#1a3a5e;" data-lang="ar">
+            <li>إضافة تأخير 300ms لتجنب التحقق المبكر</li>
+            <li>توحيد رسائل الخطأ مع معايير UX للمؤسسة</li>
+            <li>اختبار الحالات الحدية (حقل فارغ، نسخ/لصق)</li>
+          </ul>
+          <ul style="list-style:disc;padding-left:18px;font-size:0.88rem;line-height:1.9;color:#1a3a5e;" data-lang="en">
+            <li>Added 300ms debounce to avoid premature validation</li>
+            <li>Standardized error messages per organization UX guide</li>
+            <li>Tested edge cases (empty field, copy/paste behavior)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Key Insight -->
+    <div style="background:linear-gradient(135deg,#0d2550,#1A3A6B);color:#fff;border-radius:12px;padding:24px 28px;margin-top:24px;display:flex;gap:16px;align-items:flex-start;">
+      <div style="font-size:28px;flex-shrink:0;">💡</div>
+      <div>
+        <div style="font-weight:800;margin-bottom:8px;font-size:1rem;" data-lang="ar">الدرس المستخلص من هذا المثال</div>
+        <div style="font-weight:800;margin-bottom:8px;font-size:1rem;" data-lang="en">Key Takeaway from This Example</div>
+        <p style="opacity:0.9;font-size:0.92rem;line-height:1.85;" data-lang="ar">
+          البرمجة التوليدية لم تنجز المهمة من الألف إلى الياء دون تدخل بشري، بل وفرت <strong>80% من وقت كتابة الكود الأولي</strong>، بينما أضاف المطور قيمة حقيقية في المراجعة والتحسين وضمان الأمان. هذا هو النموذج الصحيح للتعاون بين الإنسان والذكاء الاصطناعي وفق مبدأ <strong>Human-in-the-Loop</strong>.
+        </p>
+        <p style="opacity:0.9;font-size:0.92rem;line-height:1.85;" data-lang="en">
+          Vibe Coding did not complete the task from A to Z without human involvement — it saved approximately <strong>80% of initial coding time</strong>, while the developer added real value through review, refinement, and security assurance. This is the correct model of human-AI collaboration per the <strong>Human-in-the-Loop</strong> principle.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       7. RISKS & LIMITATIONS
+  ══════════════════════════════════════════════ -->
+  <section class="section-card" id="risks">
+    <div class="section-header">
+      <div class="section-icon">⚠️</div>
+      <div>
+        <div class="section-title" data-lang="ar">المخاطر والقيود المرتبطة باستخدام أدوات الذكاء الاصطناعي</div>
+        <div class="section-title" data-lang="en">Risks & Limitations of AI Tool Use</div>
+      </div>
+    </div>
+
+    <h3 style="font-size:1rem;font-weight:800;color:var(--primary);margin-bottom:16px;" data-lang="ar">المخاطر الرئيسية</h3>
+    <h3 style="font-size:1rem;font-weight:800;color:var(--primary);margin-bottom:16px;" data-lang="en">Primary Risks</h3>
+    <div class="risk-grid">
+      <div class="risk-card high">
+        <div class="risk-title" data-lang="ar">الهلوسة (Hallucination)</div>
+        <div class="risk-title" data-lang="en">Hallucination</div>
+        <p data-lang="ar">إنتاج محتوى يبدو منطقيا ومتماسكا لكنه مختلق أو غير صحيح واقعيا، خصوصا في السياقات التقنية والبرمجية.</p>
+        <p data-lang="en">Producing content that appears logical and coherent but is fabricated or factually incorrect, especially in technical and programming contexts.</p>
+        <ul class="risk-examples">
+          <li data-lang="ar">اقتراح واجهات برمجية وهمية غير موجودة فعليا</li>
+          <li data-lang="ar">التوصية بحزم أو مكتبات خيالية أو غير مدعومة</li>
+          <li data-lang="en">Suggesting phantom APIs that don't actually exist</li>
+          <li data-lang="en">Recommending fictional or unsupported packages/libraries</li>
+        </ul>
+      </div>
+      <div class="risk-card med">
+        <div class="risk-title" data-lang="ar">الإفراط في الثقة</div>
+        <div class="risk-title" data-lang="en">Over-Trust</div>
+        <p data-lang="ar">التعامل مع مخرجات الذكاء الاصطناعي على أنها صحيحة أو جاهزة للاستخدام دون مراجعة بشرية كافية.</p>
+        <p data-lang="en">Treating AI outputs as correct or ready for use without sufficient human review — leading to unverified code in production systems.</p>
+        <ul class="risk-examples">
+          <li data-lang="ar">اعتماد كود مولد دون تدقيق أمني أو وظيفي</li>
+          <li data-lang="ar">استخدام توصيات النموذج مباشرة في بيئة الإنتاج</li>
+          <li data-lang="en">Adopting generated code without security or functional verification</li>
+          <li data-lang="en">Using model recommendations directly in production environments</li>
+        </ul>
+      </div>
+      <div class="risk-card med">
+        <div class="risk-title" data-lang="ar">التغطية السطحية</div>
+        <div class="risk-title" data-lang="en">Shallow Coverage</div>
+        <p data-lang="ar">إنتاج مخرجات واسعة النطاق لكنها تفتقر إلى العمق التحليلي المطلوب نتيجة أوامر عامة أو غير دقيقة.</p>
+        <p data-lang="en">Producing broad outputs that lack the required analytical depth due to general or imprecise prompts — creating false confidence in analysis quality.</p>
+        <ul class="risk-examples">
+          <li data-lang="ar">تحليل أمني عام لا يغطي جميع الثغرات المحتملة</li>
+          <li data-lang="ar">مراجعات تصميم معماري تفتقر للتفصيل الفني</li>
+          <li data-lang="en">General security analysis missing all potential vulnerabilities</li>
+          <li data-lang="en">Architectural design reviews lacking technical detail</li>
+        </ul>
+      </div>
+      <div class="risk-card low">
+        <div class="risk-title" data-lang="ar">المخرجات غير الحتمية</div>
+        <div class="risk-title" data-lang="en">Non-Deterministic Outputs</div>
+        <p data-lang="ar">اختلاف مخرجات أنظمة الذكاء الاصطناعي عند تنفيذ نفس الأمر عدة مرات رغم ثبات المدخلات، نتيجة الطبيعة الاحتمالية للنماذج التوليدية.</p>
+        <p data-lang="en">Differing AI outputs when executing the same prompt multiple times despite fixed inputs — due to the probabilistic nature of generative models, complicating reproducibility.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:1rem;font-weight:800;color:var(--primary);margin:28px 0 16px;" data-lang="ar">القيود الجوهرية</h3>
+    <h3 style="font-size:1rem;font-weight:800;color:var(--primary);margin:28px 0 16px;" data-lang="en">Core Limitations</h3>
+    <div class="risk-grid">
+      <div class="risk-card info">
+        <div class="risk-title" data-lang="ar">لا يفهم النية والسياق الضمني</div>
+        <div class="risk-title" data-lang="en">Cannot Understand Intent & Implicit Context</div>
+        <p data-lang="ar">لا يفهم الذكاء الاصطناعي نية العمل أو السياق التجاري والتنظيمي إلا بالقدر الذي يتم التصريح به صراحة ضمن الأمر.</p>
+        <p data-lang="en">AI cannot understand business intent or organizational/regulatory context except what is explicitly stated in the prompt — requiring detailed contextual briefing.</p>
+      </div>
+      <div class="risk-card info">
+        <div class="risk-title" data-lang="ar">لا يغني عن التفكير المعماري</div>
+        <div class="risk-title" data-lang="en">Cannot Replace Architectural Thinking</div>
+        <p data-lang="ar">لا يغني الذكاء الاصطناعي عن التفكير المعماري أو اتخاذ القرارات التصميمية الجوهرية، إذ تبقى مرتبطة برؤية المهندسين وخبراتهم في موازنة الأداء والقابلية للتوسع والأمن.</p>
+        <p data-lang="en">AI cannot replace architectural thinking or fundamental design decisions — which remain linked to engineers' vision and experience in balancing performance, scalability, and security.</p>
+      </div>
+      <div class="risk-card info">
+        <div class="risk-title" data-lang="ar">لا يضمن صحة الكود وملاءمته للاستخدام</div>
+        <div class="risk-title" data-lang="en">Cannot Guarantee Code Correctness</div>
+        <p data-lang="ar">لا يضمن الذكاء الاصطناعي صحة الكود البرمجي أو ملاءمته للاستخدام الفعلي، إذ تبقى مسؤولية التحقق والاختبار والاعتماد مسؤولية بشرية كاملة.</p>
+        <p data-lang="en">AI cannot guarantee the correctness of code or its suitability for actual use — the responsibility for verification, testing, and approval remains fully human.</p>
+      </div>
+      <div class="risk-card info">
+        <div class="risk-title" data-lang="ar">لا يعد دليلا اختباريا رسميا</div>
+        <div class="risk-title" data-lang="en">Not Official Testing Evidence</div>
+        <p data-lang="ar">لا تعد مخرجات الذكاء الاصطناعي دليلا اختباريا رسميا، ولا بديلا عن الاختبارات الفعلية أو المراجعات المعتمدة ضمن دورة حياة تطوير البرمجيات.</p>
+        <p data-lang="en">AI outputs are not official testing evidence, nor a substitute for actual testing or approved reviews within the software development life cycle.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       8. CONCLUSION
+  ══════════════════════════════════════════════ -->
+  <section class="section-card" id="conclusion">
+    <div class="section-header">
+      <div class="section-icon">🏁</div>
+      <div>
+        <div class="section-title" data-lang="ar">الخاتمة</div>
+        <div class="section-title" data-lang="en">Conclusion</div>
+      </div>
+    </div>
+    <div class="prose">
+      <p data-lang="ar">
+        يؤكد هذا الدليل أن أدوات <strong>الذكاء الاصطناعي التوكيلي (Agentic AI)</strong> تمر بمرحلة تطور متسارعة، وأن قدراتها التقنية تتوسع باستمرار لتشمل مستويات أعلى من الاستقلالية في التنفيذ واتخاذ الخطوات التشغيلية ضمن دورة حياة تطوير البرمجيات.
+      </p>
+      <p data-lang="ar">
+        فمع نضج هذه التقنيات، ينتقل التركيز تدريجيا من تنفيذ التفاصيل البرمجية الدقيقة إلى <strong>تحديد الأهداف العامة، وتوجيه مسار الحل، ووضع القيود والمعايير</strong> التي يعمل النظام الذكي ضمنها.
+      </p>
+      <p data-lang="ar">
+        يوصي هذا الدليل بتبني أدوات الذكاء الاصطناعي التوكيلي ضمن إطار منضبط قائم على <strong>التوجيه الواضح، والمراجعة البشرية الإلزامية، والتحقق من المخرجات</strong> قبل اعتمادها.
+      </p>
+      <p data-lang="en">
+        This guide confirms that <strong>Agentic AI</strong> tools are undergoing rapid development, with their technical capabilities continuously expanding to include higher levels of autonomy in executing operational steps within the software development life cycle.
+      </p>
+      <p data-lang="en">
+        As these technologies mature, focus gradually shifts from executing precise programming details to <strong>defining overall goals, directing solution paths, and setting constraints and standards</strong> within which the intelligent system operates.
+      </p>
+      <p data-lang="en">
+        This guide recommends adopting Agentic AI tools within a disciplined framework based on <strong>clear direction, mandatory human review, and verification of outputs</strong> before their adoption — ensuring responsible, professional use.
+      </p>
+    </div>
+
+    <div class="key-points" style="margin-top:24px;">
+      <div class="key-point">
+        <div class="key-point-icon">🎯</div>
+        <p data-lang="ar"><strong>التوجيه الواضح:</strong> بناء أوامر مهيكلة ومحددة تضمن مخرجات دقيقة وقابلة للمراجعة.</p>
+        <p data-lang="en"><strong>Clear Direction:</strong> Build structured, precise prompts that ensure accurate and reviewable outputs.</p>
+      </div>
+      <div class="key-point">
+        <div class="key-point-icon">👥</div>
+        <p data-lang="ar"><strong>المراجعة البشرية الإلزامية:</strong> لا اعتماد لأي مخرج قبل مراجعته بشريا والتحقق من صحته.</p>
+        <p data-lang="en"><strong>Mandatory Human Review:</strong> No output should be adopted without human review and correctness verification.</p>
+      </div>
+      <div class="key-point">
+        <div class="key-point-icon">🔐</div>
+        <p data-lang="ar"><strong>حوكمة راسخة:</strong> تطبيق إطار واضح من الإشراف والتحكم البشري المستمر، خصوصا في البيئات المعقدة والحساسة.</p>
+        <p data-lang="en"><strong>Solid Governance:</strong> Applying a clear framework of continuous human oversight and control, especially in complex and sensitive environments.</p>
+      </div>
+      <div class="key-point">
+        <div class="key-point-icon">📈</div>
+        <p data-lang="ar"><strong>الاستخدام المسؤول:</strong> الانفتاح على التقنيات الحديثة مع الالتزام بالحوكمة والمسؤولية المهنية.</p>
+        <p data-lang="en"><strong>Responsible Use:</strong> Embracing modern technologies while adhering to governance and professional accountability.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       9. REFERENCES
+  ══════════════════════════════════════════════ -->
+  <section class="section-card" id="refs">
+    <div class="section-header">
+      <div class="section-icon">📑</div>
+      <div>
+        <div class="section-title" data-lang="ar">المراجع والمصادر</div>
+        <div class="section-title" data-lang="en">References & Sources</div>
+      </div>
+    </div>
+    <div class="ref-list">
+      <div class="ref-item">
+        <div class="ref-dot"></div>
+        <div>
+          <strong>Aljedaani et al. (2025)</strong> — Enhancing Accessibility in Software Engineering Projects with Large Language Models (LLMs). ACM Technical Symposium on Computer Science Education.
+          <br><a href="https://doi.org/10.1145/3641554.3701841" target="_blank">https://doi.org/10.1145/3641554.3701841</a>
+        </div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-dot"></div>
+        <div>
+          <strong>Anthropic</strong> — Claude 4.x Best Practices.
+          <br><a href="https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/claude-4-best-practices" target="_blank">https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/claude-4-best-practices</a>
+        </div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-dot"></div>
+        <div>
+          <strong>Braun et al. (2025)</strong> — Thematic Analysis and Artificial Intelligence: A Step-by-Step Process for Using ChatGPT in Thematic Analysis. Qualitative Research in Psychology.
+          <br><a href="https://journals.sagepub.com/doi/full/10.1177/16094069251333886" target="_blank">https://journals.sagepub.com/doi/full/10.1177/16094069251333886</a>
+        </div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-dot"></div>
+        <div>
+          <strong>Campos et al. (2025)</strong> — Will AI also replace inspectors? Investigating the potential of generative AIs in usability inspection. arXiv.
+          <br><a href="https://arxiv.org/abs/2510.17056" target="_blank">https://arxiv.org/abs/2510.17056</a>
+        </div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-dot"></div>
+        <div>
+          <strong>ISTQB</strong> — International Software Testing Qualifications Board. Foundation Level Syllabus.
+          <br><a href="https://www.istqb.org/certifications/certified-tester-foundation-level" target="_blank">https://www.istqb.org/certifications/certified-tester-foundation-level</a>
+        </div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-dot"></div>
+        <div>
+          <strong>Irawati et al. (2025)</strong> — Advancing Generative AI Collaboration in Design-to-Code Workflows. Proceedings of MUM '25, ACM.
+          <br><a href="https://doi.org/10.1145/3771882.3771913" target="_blank">https://doi.org/10.1145/3771882.3771913</a>
+        </div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-dot"></div>
+        <div>
+          <strong>OWASP Foundation</strong> — Secure Coding Practices.
+          <br><a href="https://owasp.org/www-project-secure-coding-practices/" target="_blank">https://owasp.org/www-project-secure-coding-practices/</a>
+        </div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-dot"></div>
+        <div>
+          <strong>سدايا (SDAIA)</strong> — الذكاء الاصطناعي التوكيلي – تقنياته وتطبيقاته الوطنية. الهيئة السعودية للبيانات والذكاء الاصطناعي.
+          <br><a href="https://sdaia.gov.sa/ar/MediaCenter/KnowledgeCenter/ResearchLibrary/Agentic_AI_090725.V.pdf" target="_blank">https://sdaia.gov.sa/ar/MediaCenter/KnowledgeCenter/ResearchLibrary/Agentic_AI_090725.V.pdf</a>
+        </div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-dot"></div>
+        <div>
+          <strong>Seaborn, K. (2025)</strong> — ChatGPT and U(X): A Rapid Review on Measuring the User Experience. arXiv.
+          <br><a href="https://arxiv.org/abs/2503.15808" target="_blank">https://arxiv.org/abs/2503.15808</a>
+        </div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-dot"></div>
+        <div>
+          <strong>SDAIA.GOV.SA</strong> — البوابة الرسمية للهيئة السعودية للبيانات والذكاء الاصطناعي.
+          <br><a href="https://sdaia.gov.sa" target="_blank">https://sdaia.gov.sa</a>
+        </div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-dot"></div>
+        <div>
+          <strong>GitHub (2024)</strong> — Octoverse: The state of open source and AI. GitHub Developer Survey.
+          <br><a href="https://github.blog/news-insights/research/the-state-of-open-source-and-ai/" target="_blank">https://github.blog/news-insights/research/the-state-of-open-source-and-ai/</a>
+        </div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-dot"></div>
+        <div>
+          <strong>GitHub (2023)</strong> — Research: Quantifying GitHub Copilot's impact on developer productivity and happiness.
+          <br><a href="https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/" target="_blank">https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/</a>
+        </div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-dot"></div>
+        <div>
+          <strong>McKinsey & Company (2023)</strong> — The economic potential of generative AI: The next productivity frontier.
+          <br><a href="https://www.mckinsey.com/capabilities/mckinsey-digital/our-insights/the-economic-potential-of-generative-ai-the-next-productivity-frontier" target="_blank">https://www.mckinsey.com/capabilities/mckinsey-digital/our-insights/the-economic-potential-of-generative-ai-the-next-productivity-frontier</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- end page-wrap -->
+
+<!-- ══════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════ -->
+<footer class="footer">
+  <div class="rtl-block">
+    <strong>مركز التميز البحثي في الذكاء الاصطناعي وعلم البيانات (AIADS), جامعة الملك عبدالعزيز</strong>
+    <div class="footer-divider"></div>
+    تم إعداد هذه الصفحة باستخدام الذكاء الاصطناعي التوليدي عبر Claude Sonnet 4.6
+    <br>
+    المحتوى مستند إلى الدليل الاسترشادي الصادر عن سدايا، <span class="footer-year" id="year1"></span>
+  </div>
+  <div class="ltr-block">
+    <strong>Center of Research Excellence in Artificial Intelligence and Data Science (AIADS) — King Abdulaziz University</strong>
+    <div class="footer-divider"></div>
+    This page was prepared using Generative AI via Claude Sonnet 4.6
+    <br>
+    Content based on the SDAIA Advisory Guide, <span class="footer-year" id="year2"></span>
+  </div>
+</footer>
+
+</div><!-- end content-to-export -->
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+  // Year
+  const y = new Date().getFullYear();
+  document.getElementById('year1').textContent = y;
+  document.getElementById('year2').textContent = y;
+
+  // Language Toggle
+  let isArabic = true;
+  function toggleLang() {
+    isArabic = !isArabic;
+    if (isArabic) {
+      document.body.classList.remove('ltr');
+      document.documentElement.setAttribute('lang','ar');
+      document.documentElement.setAttribute('dir','rtl');
+      document.getElementById('langBtn').textContent = '🌐 English';
+      document.title = 'البرمجة التوليدية Vibe Coding | ملخص وتبسيط دليل سدايا';
+    } else {
+      document.body.classList.add('ltr');
+      document.documentElement.setAttribute('lang','en');
+      document.documentElement.setAttribute('dir','ltr');
+      document.getElementById('langBtn').textContent = '🌐 عربي';
+      document.title = 'Vibe Coding – Informational Summary based on SDAIA Guide';
+    }
+  }
+
+  // Phase Tabs
+  function showPhase(phase, btn) {
+    document.querySelectorAll('.phase-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.phase-tab').forEach(el => el.classList.remove('active'));
+    document.getElementById('phase-' + phase).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // PDF Download
+  function downloadPDF() {
+    const element = document.getElementById('content-to-export');
+    const filename = isArabic
+      ? 'دليل-سدايا-البرمجة-التوليدية.pdf'
+      : 'SDAIA-Vibe-Coding-Guide.pdf';
+
+    const opt = {
+      margin:       [10, 10, 10, 10],
+      filename:     filename,
+      image:        { type: 'jpeg', quality: 0.95 },
+      html2canvas:  { scale: 2, useCORS: true, logging: false },
+      jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+    };
+
+    // Show all phases before printing
+    document.querySelectorAll('.phase-content').forEach(el => el.style.display = 'block');
+
+    html2pdf().set(opt).from(element).save().then(() => {
+      // Restore tab state
+      document.querySelectorAll('.phase-content').forEach(el => el.style.display = '');
+      document.getElementById('phase-design').classList.add('active');
+    });
+  }
+</script>
+</body>
+</html>
